@@ -1,13 +1,13 @@
 # Oktyv — STATUS
 
 Status: infra
-Last Updated: 2026-12-01
-Last Recorded: wo-20261201-56ebdc8f — Unplanned: Add the work-order gate
+Last Updated: 2026-12-17
+Last Recorded: wo-20261217-888bc23e — Greg did: Check your MCP servers against SDK 1.32.3's changed stream rules
 
 <!-- work-orders:begin (generated from portfolio.orders by the record step; edits inside this block are overwritten) -->
 ## Work orders
 
-_Generated 2026-12-01T01:41:44.361Z from the work-order store. Done means verified and recorded; the live view is GregLite._
+_Generated 2026-12-17T20:18:59.881Z from the work-order store. Done means verified and recorded; the live view is GregLite._
 
 **Project:** oktyv (Oktyv, infra)
 
@@ -17,7 +17,9 @@ Nothing.
 
 ### In flight
 
-Nothing in flight.
+| Order | Project | State | Title | Updated |
+|---|---|---|---|---|
+| `wo-20261216-dd90cf18` | oktyv | drafted | Greg gets it himself: A list of every MCP server and agent tool you've built, with status | 2026-12-16 |
 
 ### Receipts
 
@@ -29,8 +31,7 @@ None.
 
 ### Recently recorded (last 30 days)
 
-- 2026-12-01 `wo-20261201-0eaab9b2` **Oktyv browser session hardening + repo hygiene** (oktyv) — [duke-of-beans/oktyv-private#4](https://github.com/duke-of-beans/oktyv-private/pull/4) · merged, checks green, deployed
-- 2026-12-01 `wo-20261201-56ebdc8f` **Unplanned: Add the work-order gate** (oktyv) — [duke-of-beans/oktyv#3](https://github.com/duke-of-beans/oktyv/pull/3) · merged, checks none (no CI on this repo)
+- 2026-12-17 `wo-20261217-888bc23e` **Greg did: Check your MCP servers against SDK 1.32.3's changed stream rules** (oktyv) — [duke-of-beans/oktyv#5](https://github.com/duke-of-beans/oktyv/pull/5) · merged, checks green
 
-<!-- work-orders:recorded wo-20261201-0eaab9b2 wo-20261201-56ebdc8f -->
+<!-- work-orders:recorded wo-20261217-888bc23e -->
 <!-- work-orders:end -->
