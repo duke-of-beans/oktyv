@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   parseVersion,
@@ -9,6 +10,7 @@ import {
   scanSourceText,
   scanRepo,
   scanRepos,
+  ciViolations,
   SDK_NAME,
   TARGET_VERSION,
 } from './scan-mcp-sdk.mjs';
@@ -93,4 +95,79 @@ test('scanRepos totals are additive', () => {
   assert.equal(report.target, TARGET_VERSION);
   assert.equal(report.repos.length, 1);
   assert.equal(typeof report.totals.eventStore, 'number');
+});
+
+function fixture(name, pkg, source) {
+  const path = fileURLToPath(new URL(`./.fixture-${name}/`, import.meta.url));
+  fs.rmSync(path, { recursive: true, force: true });
+  fs.mkdirSync(path, { recursive: true });
+  if (pkg) fs.writeFileSync(path + 'package.json', JSON.stringify(pkg));
+  if (source) fs.writeFileSync(path + 'server.ts', source);
+  return path;
+}
+
+const scannerPath = fileURLToPath(new URL('./scan-mcp-sdk.mjs', import.meta.url));
+
+test('ciViolations fails a stale pin and a copied EventStore', () => {
+  const stale = {
+    repo: '/repo/stale',
+    sdk: { declared: true, pinned: '^1.31.0', belowTarget: true, target: TARGET_VERSION },
+    findings: [],
+  };
+  const copied = {
+    repo: '/repo/copied',
+    sdk: { declared: true, pinned: '1.33.0', belowTarget: false, target: TARGET_VERSION },
+    findings: [{ kind: 'EventStore', file: 'server.ts', line: 7 }],
+  };
+  const clean = {
+    repo: '/repo/clean',
+    sdk: { declared: true, pinned: '^1.32.3', belowTarget: false, target: TARGET_VERSION },
+    findings: [],
+  };
+  const noSdk = {
+    repo: '/repo/no-sdk',
+    sdk: { declared: false, pinned: [], belowTarget: false, target: TARGET_VERSION },
+    findings: [{ kind: 'EventStore', file: 'vendor.ts', line: 1 }],
+  };
+
+  const violations = ciViolations({ repos: [stale, copied, clean, noSdk] });
+  assert.equal(violations.length, 2);
+  assert.match(violations[0], /\/repo\/stale: .*below 1\.32\.3/);
+  assert.match(violations[1], /\/repo\/copied: 1 EventStore reference/);
+});
+
+test('ciViolations ignores repos that do not declare the SDK', () => {
+  const report = {
+    repos: [
+      {
+        repo: '/repo/plain',
+        sdk: { declared: false, pinned: [], belowTarget: false, target: TARGET_VERSION },
+        findings: [{ kind: 'EventStore', file: 'a.ts', line: 1 }],
+      },
+    ],
+  };
+  assert.deepEqual(ciViolations(report), []);
+});
+
+test('--ci exits 1 on a stale pin and copied example', () => {
+  const path = fixture('ci-stale', { dependencies: { [SDK_NAME]: '^1.31.0' } }, 'class EventStore {}\n');
+  try {
+    assert.throws(
+      () => execFileSync(process.execPath, [scannerPath, '--ci', path], { stdio: 'pipe' }),
+      (err) => err.status === 1
+    );
+  } finally {
+    fs.rmSync(path, { recursive: true, force: true });
+  }
+});
+
+test('--ci exits 0 when the repo does not declare the SDK', () => {
+  const path = fixture('ci-plain', { dependencies: { express: '^4.0.0' } }, 'const x = 1;\n');
+  try {
+    assert.doesNotThrow(() =>
+      execFileSync(process.execPath, [scannerPath, '--ci', path], { stdio: 'pipe' })
+    );
+  } finally {
+    fs.rmSync(path, { recursive: true, force: true });
+  }
 });

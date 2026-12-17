@@ -1,0 +1,41 @@
+# MCP SDK 1.32.3 guard (wo-20261217-a05960f5).
+#
+# Fails a repository that declares @modelcontextprotocol/sdk when:
+#   * its pin parses below 1.32.3, or
+#   * it still carries a copied EventStore implementation.
+#
+# The scanner lives in duke-of-beans/oktyv (docs/prototypes/scan-mcp-sdk.mjs),
+# so any repo can opt in with a three-line caller instead of vendoring a copy:
+#
+#   jobs:
+#     mcp-sdk-guard:
+#       uses: duke-of-beans/oktyv/.github/workflows/mcp-sdk-guard.yml@main
+#
+# Repos that do not declare the dependency pass without a scan (the scanner
+# ignores them), so it is safe to call everywhere. The scanner is zero-dep and
+# read-only.
+name: mcp-sdk-guard
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository under test
+        uses: actions/checkout@v4
+        with:
+          path: target
+      - name: Check out the scanner
+        uses: actions/checkout@v4
+        with:
+          repository: duke-of-beans/oktyv
+          path: guard
+          sparse-checkout: docs/prototypes
+      - name: Fail on a stale SDK pin or copied EventStore
+        run: node guard/docs/prototypes/scan-mcp-sdk.mjs --ci target
