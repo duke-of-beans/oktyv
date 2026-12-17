@@ -1,0 +1,29 @@
+{
+  "ran": true,
+  "result": "Scanned oktyv (1 of the 5 named repos; this worktree holds only README.md, STATUS.md and .github/workflows/gate.yml, with no package.json or source): 0 @modelcontextprotocol/sdk declarations, 0 EventStore references and 0 createMcpExpressApp uses, so nothing in oktyv breaks on 1.32.3 and nothing needed fixing. treg-mcp, Thalamic, safeword and ganglion were not present in this worktree, so they remain unscanned.",
+  "data": "oktyv worktree at /home/dkdke/ganglion-repos/_work/auto-20261217-98dafb68; git-tracked files: .github/workflows/gate.yml, README.md, STATUS.md; 0 source files scanned.",
+  "not_run_because": null,
+  "next": [
+    {
+      "task": "Run docs/prototypes/scan-mcp-sdk.mjs against the treg-mcp, Thalamic, safeword and ganglion checkouts and record the JSON.",
+      "why": "Only oktyv was available in this sandbox, so 4 of the 5 repos the idea names are still unscanned.",
+      "obvious": true,
+      "repo": "duke-of-beans/treg-mcp",
+      "needs_david": null
+    },
+    {
+      "task": "Add the scanner as a CI job to every repo that declares @modelcontextprotocol/sdk, failing on a pin below 1.32.3 or a copied EventStore example.",
+      "why": "Cheap guard that stops the quiet breakage before the next SDK upgrade.",
+      "obvious": true,
+      "repo": "duke-of-beans/oktyv",
+      "needs_david": null
+    },
+    {
+      "task": "Where the old EventStore pattern is found, migrate stream IDs for 1.32.3 and add a reconnect/replay test asserting no duplicate delivery.",
+      "why": "That is the concrete 1.32.3 breakage: an old copied store can repeat messages.",
+      "obvious": false,
+      "repo": "duke-of-beans/treg-mcp",
+      "needs_david": null
+    }
+  ]
+}
