@@ -15,9 +15,12 @@
 //
 // Usage:
 //   node docs/prototypes/scan-mcp-sdk.mjs [repo-root ...]
+//   node docs/prototypes/scan-mcp-sdk.mjs --ci [repo-root ...]
 //
 // With no arguments it scans the current working directory. Prints a JSON
-// report on stdout and exits 0 (findings are data, not a failure).
+// report on stdout. Without --ci it always exits 0 (findings are data). With
+// --ci it exits 1 when a repo that declares the SDK has a pin below
+// TARGET_VERSION or still carries an EventStore (the copied-example hazard).
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { existsSync } from 'node:fs';
@@ -239,10 +242,44 @@ export function scanRepos(roots) {
   };
 }
 
+// Collect the CI-blocking violations for a multi-repo report. A repository that
+// does not declare the SDK is ignored entirely: the guard only applies to repos
+// that opted into @modelcontextprotocol/sdk. A repo fails when its pin predates
+// TARGET_VERSION or it still carries a copied EventStore implementation.
+export function ciViolations(report) {
+  const violations = [];
+  for (const repo of report.repos) {
+    if (!repo.sdk.declared) continue;
+    if (repo.sdk.belowTarget) {
+      const pinned = Array.isArray(repo.sdk.pinned)
+        ? repo.sdk.pinned.join(', ')
+        : repo.sdk.pinned;
+      violations.push(
+        `${repo.repo}: @modelcontextprotocol/sdk ${pinned} is below ${TARGET_VERSION}`
+      );
+    }
+    const stores = repo.findings.filter((f) => f.kind === 'EventStore');
+    if (stores.length > 0) {
+      const first = stores[0];
+      violations.push(
+        `${repo.repo}: ${stores.length} EventStore reference(s), first at ${first.file}:${first.line}`
+      );
+    }
+  }
+  return violations;
+}
+
 function main(argv) {
-  const roots = argv.length > 0 ? argv : [process.cwd()];
-  const report = scanRepos(roots);
+  const ci = argv.includes('--ci') || argv.includes('--fail');
+  const roots = argv.filter((arg) => !arg.startsWith('--'));
+  const report = scanRepos(roots.length > 0 ? roots : [process.cwd()]);
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  if (!ci) return;
+  const violations = ciViolations(report);
+  for (const violation of violations) {
+    process.stderr.write(`mcp-sdk-guard: ${violation}\n`);
+  }
+  if (violations.length > 0) process.exitCode = 1;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

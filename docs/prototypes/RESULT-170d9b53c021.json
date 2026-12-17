@@ -1,0 +1,29 @@
+{
+  "ran": true,
+  "result": "Added a --ci gate to docs/prototypes/scan-mcp-sdk.mjs that exits 1 when a repo declares @modelcontextprotocol/sdk and has a pin below 1.32.3 or an EventStore reference, plus a reusable .github/workflows/mcp-sdk-guard.yml that any repo can call. 13 tests pass (4 new: ciViolations x2, --ci exit 1, --ci exit 0). oktyv itself declares 0 SDK dependencies and has 0 EventStore references, so the guard is a no-op here and the workflow is the shared caller for the SDK-declaring repos.",
+  "data": "oktyv worktree; scanned 1 repo, 0 source files (no package.json); node --test docs/prototypes/scan-mcp-sdk.test.mjs: 13 pass / 0 fail.",
+  "not_run_because": null,
+  "next": [
+    {
+      "task": "Add the three-line mcp-sdk-guard caller to treg-mcp, Thalamic, safeword and ganglion and confirm it fails on any current pin below 1.32.3.",
+      "why": "The workflow is reusable but no SDK-declaring repo outside oktyv was in this worktree, so it is not yet enabled where it matters.",
+      "obvious": true,
+      "repo": "duke-of-beans/treg-mcp",
+      "needs_david": null
+    },
+    {
+      "task": "Run docs/prototypes/scan-mcp-sdk.mjs against the treg-mcp, Thalamic, safeword and ganglion checkouts and record the JSON.",
+      "why": "4 of the 5 named repos remain unscanned; only oktyv was available here.",
+      "obvious": true,
+      "repo": "duke-of-beans/treg-mcp",
+      "needs_david": null
+    },
+    {
+      "task": "Where the old EventStore pattern is found, migrate stream IDs for 1.32.3 and add a reconnect/replay test asserting no duplicate delivery.",
+      "why": "That is the concrete 1.32.3 breakage the guard is protecting against.",
+      "obvious": false,
+      "repo": "duke-of-beans/treg-mcp",
+      "needs_david": null
+    }
+  ]
+}
