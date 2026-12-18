@@ -1,0 +1,29 @@
+{
+  "ran": true,
+  "result": "Desk research only; the 9B model was not run. One web search found MolmoWeb 2 in 4B/9B/27B sizes (not 2B), served via vLLM/SGLang/Docker Model Runner, and no source confirming Ollama 0.40.24 support. The 4B model needs about 16-24 GB GPU and the 27B about 80 GB in BF16, with no official quantized builds listed. The repo has no Playwright/CDP code to compare against.",
+  "data": "Web search results (Ai2 blog, marktechpost, neurohive) and a grep of this repo. No model run.",
+  "not_run_because": null,
+  "next": [
+    {
+      "task": "Check ollama.com/library for a MolmoWeb2 build; if present, serve the 9B and run a local static listing-form mock 20 times against a Playwright baseline.",
+      "why": "It confirms the Ollama claim and gives real field-accuracy and time numbers.",
+      "obvious": true,
+      "repo": "silent-ampersand/ganglion",
+      "needs_david": null
+    },
+    {
+      "task": "Write a Playwright script for the same mock form as the baseline.",
+      "why": "The comparison needs a deterministic reference.",
+      "obvious": true,
+      "repo": "silent-ampersand/ganglion",
+      "needs_david": null
+    },
+    {
+      "task": "Decide whether automated listing on Acquire, Flippa and SideProjectors is allowed by their terms and which account to use.",
+      "why": "Real listings need his accounts and the sites' automation policies.",
+      "obvious": false,
+      "repo": "silent-ampersand/ganglion",
+      "needs_david": "Needs David's marketplace accounts and a decision on terms of service."
+    }
+  ]
+}
